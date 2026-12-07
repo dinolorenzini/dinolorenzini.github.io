@@ -1,9 +1,11 @@
 import { initScene } from "./scene.js";
 import { initGame } from "./game.js";
 import { initTerminal } from "./terminal.js";
-import { renderGitHub } from "./github.js";
-import { nextTheme, THEMES, currentThemeKey } from "./themes.js";
+import { renderGitHub, renderContributions } from "./github.js";
+import { nextThemeFrom, THEMES, THEME_KEYS, currentThemeKey } from "./themes.js";
 import { sfx, setSound, soundOn } from "./sound.js";
+import { unlock, initAchievementsUI } from "./achievements.js";
+import { motionPaused, setMotionPaused, whenPlaying } from "./motion.js";
 
 const root = document.documentElement;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -89,6 +91,7 @@ const phrases = ["building projects.", "writing Java.", "designing in Figma.", "
   let i = 0;
   await sleep(3200);
   while (true) {
+    await whenPlaying();
     i = (i + 1) % phrases.length;
     await scramble(el, phrases[i], { dur: 800 });
     await sleep(2400);
@@ -205,9 +208,15 @@ if (finePointer && !reduceMotion) {
 /*  Nav: active section, theme, sound                                   */
 /* ------------------------------------------------------------------ */
 const navLinks = $$(".nav-links a");
+const visited = new Set();
+const bootAt = performance.now();
 const secIO = new IntersectionObserver((entries) => entries.forEach((e) => {
   if (!e.isIntersecting) return;
   navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${e.target.id}`));
+  dispatchEvent(new CustomEvent("dl:section"));
+  visited.add(e.target.id);
+  if (["about", "projects", "skills", "arcade", "live", "contact"].every((id) => visited.has(id))) unlock("explorer");
+  if (e.target.id === "contact" && performance.now() - bootAt < 12000 + (root.classList.contains("is-loading") ? 1500 : 0)) unlock("speedrun");
 }), { rootMargin: "-45% 0px -50% 0px" });
 $$("main section[id]").forEach((s) => secIO.observe(s));
 
@@ -221,10 +230,21 @@ function toast(msg) {
 }
 addEventListener("dl:toast", (e) => toast(e.detail));
 
-$("#theme-btn").addEventListener("click", () => {
-  const k = nextTheme();
+$("#theme-btn").addEventListener("click", (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const k = nextThemeFrom({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
   sfx.click();
   toast(`Theme: ${THEMES[k].name}`);
+});
+// theme achievements
+addEventListener("dl:theme", (e) => {
+  unlock("theme");
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem("dl-themes-seen") || "[]"); } catch {}
+  if (!seen.includes(e.detail.key)) seen.push(e.detail.key);
+  if (!seen.includes("aurora")) seen.push("aurora");
+  try { localStorage.setItem("dl-themes-seen", JSON.stringify(seen)); } catch {}
+  if (THEME_KEYS.every((k) => seen.includes(k))) unlock("allthemes");
 });
 const soundBtn = $("#sound-btn");
 const syncSound = () => {
@@ -235,6 +255,32 @@ soundBtn.addEventListener("click", () => { setSound(!soundOn()); toast(soundOn()
 addEventListener("dl:sound", syncSound);
 syncSound();
 document.addEventListener("pointerover", (e) => { if (e.target.closest?.(".nav a, .nav button, .btn")) sfx.hover(); });
+
+// pause-motion controls (nav icon + footer text button)
+const motionBtns = [$("#motion-btn"), $("#motion-foot")];
+const syncMotion = () => {
+  const label = motionPaused() ? "Play motion" : "Pause motion";
+  motionBtns[0].setAttribute("aria-label", label);
+  motionBtns[1].textContent = label;
+};
+motionBtns.forEach((b) => b.addEventListener("click", () => {
+  setMotionPaused(!motionPaused());
+  toast(motionPaused() ? "Motion paused ⏸" : "Motion on ▶");
+}));
+addEventListener("dl:motion", syncMotion);
+syncMotion();
+
+// sliding pill behind nav links
+const navWrap = $(".nav-links"), pill = $(".nav-pill");
+function movePill(a) {
+  if (!a) { pill.style.opacity = "0"; return; }
+  pill.style.opacity = "1";
+  pill.style.width = `${a.offsetWidth}px`;
+  pill.style.translate = `${a.offsetLeft}px 0`;
+}
+navLinks.forEach((a) => a.addEventListener("pointerenter", () => movePill(a)));
+navWrap.addEventListener("pointerleave", () => movePill($(".nav-links a.active")));
+addEventListener("dl:section", () => { if (!navWrap.matches(":hover")) movePill($(".nav-links a.active")); });
 
 // scroll progress fallback (CSS scroll-driven animation handles supporting browsers)
 if (!CSS.supports("animation-timeline", "scroll()") && !reduceMotion) {
@@ -292,6 +338,7 @@ once($(".b-java"), async () => {
   const code = $("#type-java");
   if (reduceMotion) { code.innerHTML = JAVA.join("\n"); return; }
   while (true) {
+    await whenPlaying();
     code.textContent = "";
     await typeHTMLLines(code, JAVA, { speed: 22 });
     await sleep(4000);
@@ -303,7 +350,7 @@ $("#demo-btn").addEventListener("click", (e) => {
   clicks++;
   $("#demo-count").textContent = `clicked ${clicks}×${clicks >= 10 ? " 🔥" : ""}`;
   sfx.click();
-  if (clicks === 25) toast("ok you really like that button");
+  if (clicks === 25) { toast("ok you really like that button"); unlock("masher"); }
   burstAt(e.clientX, e.clientY);
 });
 
@@ -324,7 +371,7 @@ once($(".b-figma"), () => {
     i++;
   };
   step();
-  if (!reduceMotion) setInterval(step, 2000);
+  if (!reduceMotion) setInterval(() => { if (!motionPaused()) step(); }, 2000);
 });
 
 // AI prompt typing → response chips
@@ -337,6 +384,7 @@ once($(".b-ai"), async () => {
   ];
   let k = 0;
   while (true) {
+    await whenPlaying();
     const [p, chips] = runs[k++ % runs.length];
     prompt.textContent = ""; out.replaceChildren();
     for (const ch of p) { prompt.textContent += ch; await sleep(reduceMotion ? 0 : 38); }
@@ -383,7 +431,13 @@ function party() {
   for (let i = 0; i < 6; i++) setTimeout(() => burstAt(Math.random() * innerWidth, Math.random() * innerHeight * 0.7, 20), i * 180);
   setTimeout(() => root.classList.remove("party"), 6000);
 }
-initTerminal({ game, party });
+const achUI = initAchievementsUI();
+initTerminal({ game, party, openAchievements: achUI.open });
+addEventListener("dl:spin", () => unlock("spin"));
+addEventListener("dl:pulse5", () => unlock("pulse"));
+addEventListener("scroll", () => {
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 40) unlock("bottom");
+}, { passive: true });
 
 // konami code
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
@@ -391,10 +445,45 @@ let kIdx = 0;
 addEventListener("keydown", (e) => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   kIdx = k === KONAMI[kIdx] ? kIdx + 1 : (k === KONAMI[0] ? 1 : 0);
-  if (kIdx === KONAMI.length) { kIdx = 0; party(); }
+  if (kIdx === KONAMI.length) { kIdx = 0; party(); unlock("konami"); }
 });
 
 renderGitHub();
+renderContributions();
+setTimeout(() => unlock("arrive"), root.classList.contains("is-loading") ? 3200 : 1800);
+
+/* ------------------------------------------------------------------ */
+/*  Kinetic band: drifts on its own, speeds up / reverses with scroll   */
+/* ------------------------------------------------------------------ */
+(() => {
+  const tracks = $$(".band-track");
+  if (!tracks.length || reduceMotion) return;
+  tracks.forEach((t) => t.append(...[...t.children].map((c) => c.cloneNode(true))));
+  const state = tracks.map(() => ({ x: 0 }));
+  let lastY = scrollY, boost = 0, dirSign = 1, visible = false;
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe($(".band"));
+  const tick = () => {
+    const dy = scrollY - lastY; lastY = scrollY;
+    if (dy) dirSign = Math.sign(dy);
+    boost += (Math.min(Math.abs(dy), 80) - boost) * 0.1;
+    if (visible && !motionPaused()) {
+      tracks.forEach((t, i) => {
+        const half = t.scrollWidth / 2;
+        const dir = Number(t.dataset.dir) * dirSign;
+        state[i].x -= (0.6 + boost * 0.35) * dir;
+        if (state[i].x <= -half) state[i].x += half;
+        if (state[i].x > 0) state[i].x -= half;
+        t.style.transform = `translate3d(${state[i].x}px,0,0) skewX(${Math.max(-12, Math.min(12, -dy * 0.25 * Number(t.dataset.dir)))}deg)`;
+      });
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+})();
+
+// tab title easter egg
+const baseTitle = document.title;
+document.addEventListener("visibilitychange", () => { document.title = document.hidden ? "👀 come back… · Dino" : baseTitle; });
 
 // loader
 (async () => {

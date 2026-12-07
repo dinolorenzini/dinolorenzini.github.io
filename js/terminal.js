@@ -1,11 +1,13 @@
 // An in-page terminal opened as a native modal <dialog>.
-import { THEMES, THEME_KEYS, applyTheme, currentThemeKey } from "./themes.js";
+import { THEMES, THEME_KEYS, switchTheme, currentThemeKey } from "./themes.js";
+import { unlock, progress, ACHIEVEMENTS, isUnlocked } from "./achievements.js";
+import { motionPaused, setMotionPaused } from "./motion.js";
 import { loadGitHub, timeAgo, languageStats, USER } from "./github.js";
 import { sfx, setSound, soundOn } from "./sound.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-export function initTerminal({ game, party }) {
+export function initTerminal({ game, party, openAchievements }) {
   const dlg = document.getElementById("terminal");
   const out = document.getElementById("term-out");
   const body = document.getElementById("term-body");
@@ -41,6 +43,7 @@ export function initTerminal({ game, party }) {
     if (dlg.open) return;
     dlg.showModal();
     sfx.open();
+    unlock("terminal");
     if (!booted) {
       booted = true;
       print(`<span class="c2">dino-os</span> <span class="dim">v2.0 · ${new Date().toDateString()}</span>`);
@@ -58,6 +61,7 @@ export function initTerminal({ game, party }) {
     whoami: { d: "who is this guy", run: () => print("dino. student developer in the US, building projects with Java, HTML, Figma and AI.") },
     about: { d: "short bio", run: () => print("I'm Dino, a student in the US who likes to build things. I write code, design in Figma and use AI to move faster. When I'm not coding I'm in Roblox, CS2, BeamNG.drive or osu!.") },
     neofetch: { d: "system info, but it's me", run: () => {
+      unlock("neofetch");
       const art = [
         "██████╗ ██╗     ",
         "██╔══██╗██║     ",
@@ -76,6 +80,7 @@ export function initTerminal({ game, party }) {
         line("Tools", "Figma, AI"),
         line("Games", "Roblox · CS2 · BeamNG · osu!"),
         line("Theme", t.name),
+        line("Trophies", `${progress().n}/${progress().total}`),
       ];
       const rows = Math.max(art.length, info.length);
       let s = "";
@@ -115,18 +120,29 @@ export function initTerminal({ game, party }) {
     theme: { d: "theme <name> · change colors", run: (args) => {
       const k = (args[0] || "").toLowerCase();
       if (!k) return print(`current: <span class="c3">${currentThemeKey()}</span>\navailable: ${THEME_KEYS.map((t) => `<span class="c1">${t}</span>`).join(", ")}`);
-      if (applyTheme(k)) print(`theme set to <span class="c3">${k}</span> ✦`);
+      if (switchTheme(k)) print(`theme set to <span class="c3">${k}</span> ✦`);
       else print(`<span class="err">unknown theme "${esc(k)}".</span> try: ${THEME_KEYS.join(", ")}`);
     } },
-    play: { d: "start the flick test", run: () => {
-      print("loading arcade… good luck 🎯");
+    play: { d: "play [flick|reaction]", run: (a) => {
+      const m = (a[0] || "flick").toLowerCase().startsWith("r") ? "reaction" : "flick";
+      print(`loading ${m} test… good luck ${m === "flick" ? "🎯" : "⚡"}`);
       setTimeout(() => {
         dlg.close();
         document.getElementById("arena").scrollIntoView({ behavior: "smooth", block: "center" });
-        setTimeout(() => game.start(), 900);
+        setTimeout(() => game.start(m), 900);
       }, 350);
     } },
-    best: { d: "your flick test high score", run: () => print(`best score: <span class="c3">${game.best.toLocaleString()}</span>`) },
+    best: { d: "your arcade high scores", run: () => print(`flick    <span class="c3">${game.best.toLocaleString()}</span>\nreaction <span class="c3">${game.bestReaction ? game.bestReaction + " ms" : "—"}</span>`) },
+    achievements: { d: "your unlocked trophies", run: () => {
+      const { n, total } = progress();
+      print(`<span class="c2">${n}/${total} unlocked</span>\n` + ACHIEVEMENTS.map((x) => isUnlocked(x.id) ? `  ${x.icon} <span class="c3">${x.title}</span> <span class="dim">· ${x.desc}</span>` : `  🔒 <span class="dim">??? · ${x.desc}</span>`).join("\n"));
+    } },
+    trophies: { hidden: true, run: () => { dlg.close(); openAchievements(); } },
+    motion: { d: "motion on|off · pause animations", run: (a) => {
+      const v = (a[0] || "").toLowerCase();
+      setMotionPaused(v ? v === "off" : !motionPaused());
+      print(`motion ${motionPaused() ? "paused ⏸" : "on ▶"}`);
+    } },
     sound: { d: "sound on|off", run: (a) => {
       const v = (a[0] || "").toLowerCase();
       setSound(v ? v === "on" : !soundOn());
@@ -146,7 +162,7 @@ export function initTerminal({ game, party }) {
     clear: { d: "clear the screen", run: () => { out.innerHTML = ""; } },
     exit: { d: "close the terminal", run: () => dlg.close() },
     // secrets
-    sudo: { hidden: true, run: () => print('<span class="err">nice try.</span> this incident will be reported. 🚨') },
+    sudo: { hidden: true, run: () => { unlock("sudo"); print('<span class="err">nice try.</span> this incident will be reported. 🚨'); } },
     rm: { hidden: true, run: () => print("<span class='err'>lol no.</span>") },
     hi: { hidden: true, run: () => print("hey 👋 thanks for stopping by.") },
     hello: { hidden: true, run: () => COMMANDS.hi.run() },

@@ -41,6 +41,7 @@ export const sfx = {
   click: () => blip(520, 0.07, "triangle", 0.05, 240),
   key: () => blip(1800 + Math.random() * 400, 0.02, "square", 0.008),
   hit: (combo = 0) => blip(660 + Math.min(combo, 20) * 30, 0.09, "triangle", 0.06, 300),
+  go: () => blip(988, 0.12, "square", 0.035),
   miss: () => blip(180, 0.16, "sawtooth", 0.03, -80),
   open: () => { blip(440, 0.08, "sine", 0.04, 440); setTimeout(() => blip(880, 0.1, "sine", 0.03), 70); },
   party: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => blip(f, 0.12, "triangle", 0.05), i * 90)),

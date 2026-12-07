@@ -2,6 +2,7 @@
 // The particles morph into a different shape for every section as you scroll.
 import * as THREE from "three";
 import { THEMES, currentThemeKey } from "./themes.js";
+import { motionPaused } from "./motion.js";
 
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -339,29 +340,53 @@ export function initScene(canvas) {
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   const mouseWorld = new THREE.Vector3(99, 99, 0);
   let pointerActive = false;
-  let dragging = false, lastX = 0, lastY = 0, hovering = false;
+  let dragging = false, lastX = 0, lastY = 0, hovering = false, dragDist = 0, spun = false, clicks = 0, gyro = false;
   const rot = new THREE.Vector2(0.2, 0), rotVel = new THREE.Vector2();
 
   addEventListener("pointermove", (e) => {
+    if (gyro && e.pointerType === "touch") return;
     pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     pointerActive = true;
     if (dragging) {
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      dragDist += Math.abs(dx) + Math.abs(dy);
+      if (dragDist > 120 && !spun) { spun = true; dispatchEvent(new CustomEvent("dl:spin")); }
       rotVel.set(dy * 0.0035, dx * 0.0035);
       rot.x += dy * 0.006; rot.y += dx * 0.006;
       lastX = e.clientX; lastY = e.clientY;
     }
   }, { passive: true });
   document.addEventListener("pointerleave", () => { pointerActive = false; });
+  let downHit = false;
   canvas.addEventListener("pointerdown", (e) => {
-    if (!hovering) return;
-    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+    downHit = blob.visible && ray.intersectObject(hit).length > 0;
+    if (!downHit) return;
+    dragging = true; lastX = e.clientX; lastY = e.clientY; dragDist = 0;
     document.documentElement.classList.add("is-dragging");
   });
   const stopDrag = () => { dragging = false; document.documentElement.classList.remove("is-dragging"); };
   addEventListener("pointerup", stopDrag); addEventListener("pointercancel", stopDrag);
   let pulse = 0, party = 0;
-  canvas.addEventListener("click", () => { if (hovering) pulse = 1; });
+  canvas.addEventListener("click", () => {
+    if (!downHit) return;
+    pulse = 1;
+    if (++clicks === 5) dispatchEvent(new CustomEvent("dl:pulse5"));
+  });
+
+  // phone tilt → parallax (iOS asks permission on the first tap of the 3D scene)
+  const onOrient = (e) => {
+    if (e.gamma == null) return;
+    gyro = true;
+    pointer.set(THREE.MathUtils.clamp(e.gamma / 25, -1, 1), THREE.MathUtils.clamp(-(e.beta - 50) / 25, -1, 1));
+  };
+  if (matchMedia("(pointer: coarse)").matches && "DeviceOrientationEvent" in window) {
+    if (typeof DeviceOrientationEvent.requestPermission === "function") {
+      canvas.addEventListener("click", () => {
+        DeviceOrientationEvent.requestPermission().then((p) => { if (p === "granted") addEventListener("deviceorientation", onOrient); }).catch(() => {});
+      }, { once: true });
+    } else addEventListener("deviceorientation", onOrient);
+  }
 
   /* ---------------- resize / scroll ---------------- */
   function resize() {
@@ -385,6 +410,7 @@ export function initScene(canvas) {
   let gScale = 1;
   const coordsEl = document.getElementById("coords");
   const clock = new THREE.Clock();
+  let tAcc = 0;
   let frames = 0, slowFrames = 0;
   let resolveReady;
   const ready = new Promise((r) => (resolveReady = r));
@@ -399,7 +425,10 @@ export function initScene(canvas) {
 
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.05);
-    const t = clock.elapsedTime;
+    const paused = motionPaused();
+    const mdt = paused ? 0 : dt;
+    tAcc += mdt;
+    const t = tAcc;
     shared.uTime.value = reduceMotion ? t * 0.15 : t;
 
     // colors ease toward theme
@@ -435,7 +464,7 @@ export function initScene(canvas) {
     const sTarget = THREE.MathUtils.lerp(pa[3], pb[3], mix);
 
     // hero blob placement
-    const heroX = isMobile ? 0.1 : 2.15, heroY = isMobile ? 1.15 : 0.05, heroS = isMobile ? 0.62 : 0.86;
+    const heroX = isMobile ? 0.1 : 2.15, heroY = isMobile ? 1.35 : 0.05, heroS = isMobile ? 0.58 : 0.86;
     const heroP = Math.min(sySmooth / innerHeight, 1.5);
     const blobVis = 1 - THREE.MathUtils.smoothstep(heroP, 0.12, 0.55);
     if (a.id === "hero") {
@@ -452,7 +481,7 @@ export function initScene(canvas) {
       let d = Math.sin(t * 0.4) * 0.22 - spinY;
       d = Math.atan2(Math.sin(d), Math.cos(d));
       spinY += d * 0.05;
-    } else spinY += dt * 0.12 * (reduceMotion ? 0.2 : 1);
+    } else spinY += mdt * 0.12 * (reduceMotion ? 0.2 : 1);
     pGroup.rotation.y = spinY;
     pGroup.rotation.x = pSmooth.y * -0.15;
     pU.uAlpha.value = THREE.MathUtils.lerp(pU.uAlpha.value, (1 - blobVis) * (isMobile ? 0.7 : 0.85), 0.15);
@@ -477,7 +506,7 @@ export function initScene(canvas) {
 
     if (!dragging) {
       rot.x += rotVel.x; rot.y += rotVel.y; rotVel.multiplyScalar(0.95);
-      if (!reduceMotion) rot.y += dt * 0.12;
+      if (!reduceMotion) rot.y += mdt * 0.12;
     }
     rot.x = THREE.MathUtils.clamp(rot.x, -1.2, 1.2);
     blob.rotation.set(rot.x, rot.y, 0);

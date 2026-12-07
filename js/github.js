@@ -221,3 +221,50 @@ function renderProjects(own) {
   grid.append(frag);
   window.dispatchEvent(new CustomEvent("dl:content"));
 }
+
+/* ------------------------------------------------------------------ */
+/*  Contribution heatmap (third-party, CORS-enabled public endpoint;   */
+/*  GitHub's own API needs a token for this). Hidden if unavailable.   */
+/* ------------------------------------------------------------------ */
+const CONTRIB_KEY = "dl-contrib-v1";
+export async function loadContributions() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CONTRIB_KEY) || "null");
+    if (c && Date.now() - c.at < 6 * TTL) return c;
+  } catch {}
+  const r = await fetch(`https://github-contributions-api.jogruber.de/v4/${USER}?y=last`);
+  if (!r.ok) throw new Error(`contrib ${r.status}`);
+  const j = await r.json();
+  const days = (j.contributions || []).map((d) => ({ date: d.date, count: d.count, level: d.level }));
+  if (!days.length) throw new Error("no contrib data");
+  const total = j.total?.lastYear ?? days.reduce((a, d) => a + d.count, 0);
+  const out = { at: Date.now(), total, days };
+  try { localStorage.setItem(CONTRIB_KEY, JSON.stringify(out)); } catch {}
+  return out;
+}
+
+export async function renderContributions() {
+  const card = document.getElementById("contrib");
+  if (!card) return;
+  let data;
+  try { data = await loadContributions(); } catch { card.remove(); window.dispatchEvent(new CustomEvent("dl:content")); return; }
+  const gridEl = card.querySelector(".contrib-grid");
+  const days = data.days;
+  const first = new Date(days[0].date + "T00:00:00");
+  const pad = first.getDay(); // Sunday-first columns, like GitHub
+  const cells = [];
+  for (let i = 0; i < pad; i++) cells.push(el("i", { class: "empty" }));
+  let streak = 0, best = 0, busiest = days[0];
+  days.forEach((d, i) => {
+    const week = Math.floor((i + pad) / 7);
+    cells.push(el("i", { class: `l${d.level}`, title: `${d.count} contribution${d.count === 1 ? "" : "s"} on ${d.date}`, style: `--w:${week}` }));
+    streak = d.count ? streak + 1 : 0; best = Math.max(best, streak);
+    if (d.count > busiest.count) busiest = d;
+  });
+  gridEl.replaceChildren(...cells);
+  card.querySelector("[data-c='total']").textContent = data.total.toLocaleString();
+  card.querySelector("[data-c='streak']").textContent = `${best} day${best === 1 ? "" : "s"}`;
+  card.querySelector("[data-c='busiest']").textContent = busiest.count ? `${busiest.count} on ${new Date(busiest.date + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : "—";
+  card.hidden = false;
+  window.dispatchEvent(new CustomEvent("dl:content"));
+}
