@@ -1,370 +1,146 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Dino Lorenzini — Developer</title>
-  <meta name="description" content="Dino Lorenzini, a US-based student developer building projects with Java, HTML, Figma and AI.">
-  <meta property="og:title" content="Dino Lorenzini — Developer">
-  <meta property="og:description" content="Developer building projects. Java · HTML · Figma · AI.">
+  <meta name="color-scheme" content="light dark">
+  <title>Dino Lorenzini</title>
+  <meta name="description" content="Dino Lorenzini is a student developer in the United States. Java, HTML, Figma and AI.">
+  <meta property="og:title" content="Dino Lorenzini">
+  <meta property="og:description" content="Student developer in the United States. Java, HTML, Figma and AI.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://dinolorenzini.github.io/">
   <meta property="og:image" content="https://dinolorenzini.github.io/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The letters DL in black outline on yellow, next to the name Dino Lorenzini.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="site.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#060608">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='%237aa2ff'/><stop offset='1' stop-color='%23b38cff'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='%23060608'/><text x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='800' font-size='30' fill='url(%23g)'>DL</text></svg>">
+  <meta name="theme-color" content="#ffe600">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script>
-    document.documentElement.classList.replace("no-js", "js");
-    try {
-      var t = localStorage.getItem("dl-theme");
-      if (t) document.documentElement.dataset.theme = t;
-      if (!sessionStorage.getItem("dl-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        document.documentElement.classList.add("is-loading");
-      }
-    } catch (e) {}
-  </script>
+  <link rel="modulepreload" href="assets/three.module.min.js">
+  <script type="importmap">{ "imports": { "three": "./assets/three.module.min.js" } }</script>
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <a class="skip" href="#about">Skip to content</a>
-  <!-- intro loader -->
-  <div class="loader" aria-hidden="true">
-    <div class="loader-name"><span>DINO</span><span>LORENZINI</span></div>
-    <div class="loader-count"><span id="loader-num">000</span></div>
-    <div class="loader-bar"><i id="loader-bar"></i></div>
-  </div>
+  <a class="skip" href="#projects">Skip to content</a>
 
-  <canvas id="scene" aria-hidden="true"></canvas>
-  <div class="vignette" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-  <div id="progress" aria-hidden="true"></div>
-  <div class="cursor" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-ring"><span class="cursor-label"></span></div></div>
-  <div class="toast" role="status" aria-live="polite"></div>
-
-  <header class="nav">
-    <a href="#top" class="logo" aria-label="Dino Lorenzini, back to top">DL<span>.</span></a>
-    <nav class="nav-links" aria-label="Sections">
-      <span class="nav-pill" aria-hidden="true"></span>
-      <a href="#about">About</a>
-      <a href="#projects">Work</a>
-      <a href="#skills">Skills</a>
-      <a href="#arcade">Arcade</a>
-      <a href="#live">Live</a>
+  <header class="hero" id="top">
+    <canvas class="hero-canvas" id="dl" aria-hidden="true"></canvas>
+    <nav class="hero-nav" aria-label="Main">
+      <p class="hero-role">Student developer in the United States</p>
+      <ul>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#activity">Activity</a></li>
+        <li><a href="https://github.com/dinolorenzini" target="_blank" rel="noopener">GitHub<span aria-hidden="true"> ↗</span></a></li>
+      </ul>
     </nav>
-    <div class="nav-tools">
-      <button class="icon-btn" id="ach-btn" type="button" aria-label="Achievements" data-cursor="trophies">
-        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>
-        <span class="badge">0</span>
-      </button>
-      <button class="icon-btn" id="motion-btn" type="button" aria-label="Pause motion" data-cursor="motion">
-        <svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
-        <svg class="i-play" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
-      </button>
-      <button class="icon-btn" id="theme-btn" type="button" aria-label="Change color theme" data-cursor="theme">
-        <span class="swatch"></span>
-      </button>
-      <button class="icon-btn" id="sound-btn" type="button" aria-label="Turn sound on" aria-pressed="false" data-cursor="sound">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H2v6h4l5 4V5Z"/><path class="wave" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mute" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 9 6 6m0-6-6 6"/></svg>
-      </button>
-      <button class="term-btn" id="term-btn" type="button" data-cursor="hack">
-        <span class="term-prompt">&gt;_</span><kbd class="kbd-mod">Ctrl</kbd><kbd>K</kbd>
-      </button>
+    <div class="hero-stage" id="stage">
+      <svg viewBox="-0.05 -0.05 3.85 2.5" aria-hidden="true" focusable="false">
+        <path fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" fill-rule="evenodd"
+          d="M0 0H.75A1.2 1.2 0 0 1 .75 2.4H0ZM.52 .52V1.88H.75A.68 .68 0 0 0 .75 .52ZM2.25 0H2.77V1.88H3.75V2.4H2.25Z"/>
+      </svg>
+    </div>
+    <h1 class="hero-name">Dino<br>Lorenzini</h1>
+    <div class="hero-note">
+      <p>I write Java and HTML, design in Figma, and use AI to build faster.</p>
+      <p class="hero-hint" id="hint">Drag the letters to turn them.</p>
     </div>
   </header>
 
-  <main id="top">
-    <!-- ================= HERO ================= -->
-    <section class="hero" data-scene="hero">
-      <div class="hero-inner">
-        <p class="eyebrow"><span class="dot"></span><span>Student developer · United States</span></p>
-        <h1 class="hero-title" aria-label="Dino Lorenzini">
-          <span class="line" aria-hidden="true"><span class="word split">Dino</span></span>
-          <span class="line" aria-hidden="true"><span class="word split grad-letters">Lorenzini</span></span>
-        </h1>
-        <p class="hero-sub">Developer <span class="rotator" aria-live="off">building projects.</span></p>
-        <div class="hero-actions">
-          <a href="#projects" class="btn btn-primary magnetic" data-cursor="go">See my work <span aria-hidden="true">→</span></a>
-          <button type="button" class="btn btn-ghost magnetic" data-open-terminal data-cursor="hack">
-            <span class="mono">&gt;_</span> Open terminal
-          </button>
-        </div>
-      </div>
-      <div class="hero-meta">
-        <span class="hint"><b>Drag</b> the shape · <b>click</b> to pulse</span>
-        <span class="coords mono" id="coords">x 0.00 · y 0.00</span>
-      </div>
-      <a href="#about" class="scroll-cue" aria-label="Scroll to About"><span></span></a>
-    </section>
-
-    <!-- ================= ABOUT ================= -->
-    <section id="about" class="section" data-scene="about">
-      <div class="section-head reveal">
-        <span class="num">01</span><h2 class="scramble">About</h2>
-        <span class="head-line"></span>
-      </div>
-      <div class="about-grid">
-        <p class="about-lead scrub">
-          I'm Dino, a student in the US who likes to build things. I write code, design interfaces in Figma,
-          and use AI to move faster. I learn by shipping: every project here started as
-          "I wonder if I can make that." When I'm not coding, I'm probably in a game.
-        </p>
-        <div class="card about-card reveal">
-          <div class="kv"><span>Based in</span><b>United States</b></div>
-          <div class="kv"><span>Currently</span><b>In school</b></div>
-          <div class="kv"><span>Focus</span><b>Building projects</b></div>
-          <div class="kv"><span>Stack</span><b>Java · HTML · Figma · AI</b></div>
-          <div class="kv"><span>Status</span><b class="live"><i></i>Learning &amp; shipping</b></div>
-        </div>
+  <main>
+    <section class="sec" id="projects" aria-labelledby="projects-h">
+      <h2 id="projects-h">Projects</h2>
+      <div class="sec-body">
+        <ol class="rows" id="project-list">
+          <li>
+            <a class="row" href="https://github.com/dinolorenzini/JavaPractice" target="_blank" rel="noopener">
+              <span class="row-name">JavaPractice</span>
+              <span class="row-desc">Java exercises and small practice programs.</span>
+              <span class="row-meta">Java</span>
+              <span class="row-date"></span>
+              <span class="row-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a class="row" href="https://github.com/dinolorenzini/dinolorenzini.github.io" target="_blank" rel="noopener">
+              <span class="row-name">dinolorenzini.github.io</span>
+              <span class="row-desc">This website. HTML, CSS and a little three.js.</span>
+              <span class="row-meta">HTML</span>
+              <span class="row-date"></span>
+              <span class="row-go" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ol>
+        <p class="note" id="project-note">Every public repository, loaded from GitHub when you open this page.</p>
       </div>
     </section>
 
-    <!-- ================= PROJECTS ================= -->
-    <section id="projects" class="section" data-scene="projects">
-      <div class="section-head reveal">
-        <span class="num">02</span><h2 class="scramble">Work</h2>
-        <span class="head-line"></span>
-        <span class="head-note mono" id="projects-note">Featured</span>
-      </div>
-      <div class="projects" id="projects-grid">
-        <a class="card project tilt reveal" href="https://github.com/dinolorenzini/JavaPractice" target="_blank" rel="noopener" data-repo="JavaPractice" data-cursor="open">
-          <div class="project-visual java" aria-hidden="true">
-            <pre><code><span class="k">public class</span> <span class="t">Main</span> {
-  <span class="k">public static void</span> <span class="f">main</span>(String[] args) {
-    System.out.<span class="f">println</span>(<span class="s">"keep building"</span>);
-  }
-}</code></pre>
-          </div>
-          <div class="project-body">
-            <div class="project-top"><h3>JavaPractice</h3><span class="arrow" aria-hidden="true">↗</span></div>
-            <p class="desc">Java exercises and experiments: working through the fundamentals one problem at a time.</p>
-            <div class="tags"><span>Java</span><span>OOP</span><span>Practice</span></div>
-            <div class="repo-meta mono"></div>
-          </div>
-        </a>
-
-        <a class="card project tilt reveal" href="https://github.com/dinolorenzini/dinolorenzini.github.io" target="_blank" rel="noopener" data-repo="dinolorenzini.github.io" data-cursor="open">
-          <div class="project-visual web" aria-hidden="true">
-            <div class="mini-browser">
-              <div class="mini-bar"><i></i><i></i><i></i><span>dinolorenzini.github.io</span></div>
-              <div class="mini-orb"></div>
-            </div>
-          </div>
-          <div class="project-body">
-            <div class="project-top"><h3>This website</h3><span class="arrow" aria-hidden="true">↗</span></div>
-            <p class="desc">Hand‑built personal site: WebGL shaders, a morphing particle field, a working terminal, a mini‑game and live GitHub data.</p>
-            <div class="tags"><span>HTML</span><span>CSS</span><span>JS</span><span>Three.js</span><span>GLSL</span></div>
-            <div class="repo-meta mono"></div>
-          </div>
-        </a>
-
-        <div class="card project soon reveal" id="next-build">
-          <div class="project-visual next" aria-hidden="true"><span>+</span></div>
-          <div class="project-body">
-            <div class="project-top"><h3>Next build</h3></div>
-            <p class="desc">Something new is in the works. New public repos show up here automatically.</p>
-            <div class="tags"><span>Coming soon</span></div>
-          </div>
-        </div>
+    <section class="sec" id="about" aria-labelledby="about-h">
+      <h2 id="about-h">About</h2>
+      <div class="sec-body">
+        <p class="lead">I’m Dino, a student in the United States. I learn by building things: Java programs, web pages like this one, and layouts in Figma.</p>
+        <dl class="facts">
+          <div><dt>Based in</dt><dd>United States</dd></div>
+          <div><dt>Currently</dt><dd>In school</dd></div>
+          <div><dt>Playing</dt><dd>Roblox, Counter-Strike 2, BeamNG.drive and osu!</dd></div>
+        </dl>
       </div>
     </section>
 
-    <div class="band" aria-hidden="true">
-      <div class="band-row"><div class="band-track" data-dir="1"><span>Java</span><i>✦</i><span>HTML</span><i>✦</i><span>Figma</span><i>✦</i><span>AI</span><i>✦</i><span>Build</span><i>✦</i><span>Ship</span><i>✦</i><span>Repeat</span><i>✦</i></div></div>
-      <div class="band-row alt"><div class="band-track" data-dir="-1"><span>Learning in public</span><i>✦</i><span>Student dev</span><i>✦</i><span>GG</span><i>✦</i><span>Keep building</span><i>✦</i></div></div>
-    </div>
+    <section class="sec" id="tools" aria-labelledby="tools-h">
+      <h2 id="tools-h">Tools</h2>
+      <ul class="sec-body tools">
+        <li><strong>Java</strong><span>Console programs and practice exercises.</span></li>
+        <li><strong>HTML</strong><span>Web pages, including this one.</span></li>
+        <li><strong>Figma</strong><span>Interface design and layout.</span></li>
+        <li><strong>AI</strong><span>To build faster and learn what I don’t know yet.</span></li>
+      </ul>
+    </section>
 
-    <!-- ================= SKILLS (bento) ================= -->
-    <section id="skills" class="section" data-scene="skills">
-      <div class="section-head reveal">
-        <span class="num">03</span><h2 class="scramble">Skills</h2>
-        <span class="head-line"></span>
-      </div>
-      <div class="bento">
-        <!-- Java -->
-        <article class="card bento-card b-java reveal">
-          <div class="b-head"><span class="b-icon mono">{ }</span><div><h3>Java</h3><p>Object‑oriented code, logic and problem solving.</p></div></div>
-          <div class="ide" aria-hidden="true">
-            <div class="ide-bar"><i></i><i></i><i></i><span>Player.java</span></div>
-            <pre class="ide-code"><code id="type-java"></code><span class="caret"></span></pre>
+    <section class="sec" id="activity" aria-labelledby="activity-h">
+      <h2 id="activity-h">Activity</h2>
+      <div class="sec-body">
+        <div class="year" data-part="year">
+          <p class="big"><span data-k="total"></span> <span class="big-label" data-k="total-label">contributions in the last year</span></p>
+          <div class="contrib">
+            <div class="contrib-grid" id="contrib-grid" role="img" aria-label="Contribution calendar for the last year"></div>
+            <p class="note" id="contrib-range"></p>
           </div>
-        </article>
-
-        <!-- HTML -->
-        <article class="card bento-card b-html reveal">
-          <div class="b-head"><span class="b-icon mono">&lt;/&gt;</span><div><h3>HTML</h3><p>Clean, semantic pages, like this one.</p></div></div>
-          <div class="html-demo">
-            <code class="mono" aria-hidden="true">&lt;button&gt;Click me&lt;/button&gt;</code>
-            <span class="html-arrow" aria-hidden="true">↓</span>
-            <button type="button" class="demo-btn" id="demo-btn" data-cursor="click">Click me</button>
-            <span class="demo-count mono" id="demo-count" aria-live="polite">clicked 0×</span>
-          </div>
-        </article>
-
-        <!-- Figma -->
-        <article class="card bento-card b-figma reveal">
-          <div class="b-head"><span class="b-icon">◐</span><div><h3>Figma</h3><p>Designing interfaces before writing code.</p></div></div>
-          <div class="figma" aria-hidden="true">
-            <div class="fg-frame"><span class="fg-label">Frame 1</span>
-              <div class="fg-shape fg-a"></div>
-              <div class="fg-shape fg-b"></div>
-              <div class="fg-shape fg-c"></div>
-              <div class="fg-select"></div>
-            </div>
-            <div class="fg-cursor"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M1 1l5 14 2-6 6-2z" fill="currentColor"/></svg><span>Dino</span></div>
-          </div>
-        </article>
-
-        <!-- AI -->
-        <article class="card bento-card b-ai reveal">
-          <div class="b-head"><span class="b-icon">✦</span><div><h3>AI</h3><p>Using AI to learn, prototype and ship faster.</p></div></div>
-          <div class="ai" aria-hidden="true">
-            <div class="ai-prompt"><span class="spark">✦</span><span id="type-ai"></span><span class="caret"></span></div>
-            <div class="ai-out" id="ai-out"></div>
-          </div>
-        </article>
+        </div>
+        <dl class="figures">
+          <div data-part="repos"><dt>Public repositories</dt><dd data-k="repos"></dd></div>
+          <div data-part="streak"><dt>Longest streak</dt><dd data-k="streak"></dd></div>
+          <div data-part="lang"><dt>Most used language</dt><dd data-k="lang"></dd></div>
+          <div data-part="since"><dt>On GitHub since</dt><dd data-k="since"></dd></div>
+        </dl>
+        <div class="recent" data-part="feed">
+          <h3>Recently</h3>
+          <ol class="feed" id="feed"></ol>
+        </div>
+        <p class="loading">Loading from GitHub…</p>
+        <p class="offline">GitHub didn’t answer just now. You can see everything on <a href="https://github.com/dinolorenzini" target="_blank" rel="noopener">my profile</a>.</p>
       </div>
     </section>
 
-    <!-- ================= ARCADE ================= -->
-    <section id="arcade" class="section" data-scene="arcade">
-      <div class="section-head reveal">
-        <span class="num">04</span><h2 class="scramble">Arcade</h2>
-        <span class="head-line"></span>
-      </div>
-      <p class="section-lead reveal">Off the clock I'm in <b>Roblox</b>, <b>CS2</b>, <b>BeamNG.drive</b> and <b>osu!</b>. So the site has an arcade. Pick a mode, set a best score, unlock trophies.</p>
-
-      <div class="marquee reveal" aria-hidden="true">
-        <div class="marquee-track">
-          <span>Roblox</span><i>✦</i><span>Counter‑Strike 2</span><i>✦</i><span>BeamNG.drive</span><i>✦</i><span>osu!</span><i>✦</i>
-          <span>Roblox</span><i>✦</i><span>Counter‑Strike 2</span><i>✦</i><span>BeamNG.drive</span><i>✦</i><span>osu!</span><i>✦</i>
-        </div>
-      </div>
-
-      <div class="mode-tabs reveal" role="tablist" aria-label="Game mode">
-        <button type="button" class="mode-tab" role="tab" data-mode="flick" aria-selected="true" aria-controls="arena" data-cursor="flick"><span aria-hidden="true">🎯</span> Flick test</button>
-        <button type="button" class="mode-tab" role="tab" data-mode="reaction" aria-selected="false" aria-controls="arena" data-cursor="react"><span aria-hidden="true">⚡</span> Reaction test</button>
-      </div>
-      <div class="card arena reveal" id="arena" role="tabpanel">
-        <div class="hud mono" aria-live="off">
-          <div><span>Score</span><b id="g-score">0</b></div>
-          <div><span>Combo</span><b id="g-combo">0×</b></div>
-          <div><span>Accuracy</span><b id="g-acc">—</b></div>
-          <div><span>Time</span><b id="g-time">30.0</b></div>
-          <div class="hud-best"><span>Best</span><b id="g-best">0</b></div>
-        </div>
-        <canvas id="game" aria-label="Flick test game area"></canvas>
-        <div class="arena-overlay" id="g-overlay">
-          <p class="mono overlay-kicker" id="g-kicker">Flick test · 30s</p>
-          <h3 id="g-title">Ready?</h3>
-          <p id="g-sub">Hit targets fast for more points. Missing breaks your combo.</p>
-          <button type="button" class="btn btn-primary" id="g-start" data-cursor="play">Start <span aria-hidden="true">→</span></button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= LIVE (GitHub) ================= -->
-    <section id="live" class="section" data-scene="live">
-      <div class="section-head reveal">
-        <span class="num">05</span><h2 class="scramble">Live</h2>
-        <span class="head-line"></span>
-        <span class="head-note mono"><i class="pulse-dot"></i><span id="live-status">Connecting to GitHub…</span></span>
-      </div>
-
-      <div class="live-grid">
-        <div class="card stat reveal"><span class="stat-label">Public repos</span><b class="stat-num" data-stat="repos">—</b></div>
-        <div class="card stat reveal"><span class="stat-label">Stars earned</span><b class="stat-num" data-stat="stars">—</b></div>
-        <div class="card stat reveal"><span class="stat-label">Followers</span><b class="stat-num" data-stat="followers">—</b></div>
-        <div class="card stat reveal"><span class="stat-label">On GitHub since</span><b class="stat-num" data-stat="since">—</b></div>
-
-        <div class="card langs reveal">
-          <div class="card-title"><span>Languages</span><span class="mono muted">by repo</span></div>
-          <div class="lang-bar" id="lang-bar"></div>
-          <ul class="lang-list" id="lang-list"><li class="muted">Waiting for data…</li></ul>
-        </div>
-
-        <div class="card activity reveal">
-          <div class="card-title"><span>Recent activity</span><a class="mono muted" href="https://github.com/dinolorenzini" target="_blank" rel="noopener">@dinolorenzini ↗</a></div>
-          <ol class="feed" id="feed"><li class="muted">Waiting for data…</li></ol>
-        </div>
-
-        <div class="card contrib reveal" id="contrib" hidden>
-          <div class="card-title"><span>Contributions · last 12 months</span><span class="mono muted contrib-legend">less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> more</span></div>
-          <div class="contrib-scroll"><div class="contrib-grid"></div></div>
-          <div class="contrib-stats mono">
-            <span><b data-c="total">—</b> contributions</span>
-            <span>longest streak <b data-c="streak">—</b></span>
-            <span>busiest day <b data-c="busiest">—</b></span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= CONTACT ================= -->
-    <section id="contact" class="section contact" data-scene="contact">
-      <div class="contact-inner reveal">
-        <span class="num">06</span>
-        <h2 class="contact-title">Let's build<br><span class="grad">something.</span></h2>
-        <p>See what I'm working on and get in touch on GitHub.</p>
-        <div class="contact-actions">
-          <a href="https://github.com/dinolorenzini" target="_blank" rel="noopener" class="btn btn-primary btn-lg magnetic" data-cursor="open">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-            github.com/dinolorenzini
-          </a>
-          <button type="button" class="btn btn-ghost btn-lg magnetic" data-open-terminal data-cursor="hack"><span class="mono">&gt;_</span> Try the terminal</button>
-        </div>
+    <section class="sec" id="contact" aria-labelledby="contact-h">
+      <h2 id="contact-h">Contact</h2>
+      <div class="sec-body">
+        <p class="lead">The best way to reach me, or to see what I’m working on, is GitHub.</p>
+        <a class="big-link" href="https://github.com/dinolorenzini" target="_blank" rel="noopener">github.com/dinolorenzini<span aria-hidden="true"> ↗</span></a>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <span>© <span id="year">2026</span> Dino Lorenzini · built from scratch</span>
-    <span class="mono muted footer-egg">psst: ↑ ↑ ↓ ↓ ← → ← → B A</span>
-    <button type="button" class="link-btn" id="motion-foot">Pause motion</button>
-    <a href="#top">Back to top ↑</a>
+  <footer class="foot">
+    <p>© <span id="year">2026</span> Dino Lorenzini</p>
+    <p><a href="https://github.com/dinolorenzini/dinolorenzini.github.io" target="_blank" rel="noopener">Source</a> <a href="#top">Back to top</a></p>
   </footer>
-
-  <!-- achievements -->
-  <div class="ach-toast" id="ach-toast" role="status" aria-live="polite">
-    <span class="ach-t-icon" aria-hidden="true"></span>
-    <div><span class="ach-t-kicker mono">Achievement unlocked · <span class="ach-t-count"></span></span><b class="ach-t-title"></b><span class="ach-t-desc"></span></div>
-  </div>
-  <dialog id="ach-dialog" class="ach-dialog" closedby="any" aria-labelledby="ach-title">
-    <div class="ach-head">
-      <div>
-        <h1 id="ach-title">Trophies</h1>
-        <p class="muted"><span id="ach-progress-text">0 of 16 unlocked</span>. Explore the site to find them all.</p>
-      </div>
-      <form method="dialog"><button class="term-close" aria-label="Close trophies" value="close" autofocus>✕</button></form>
-    </div>
-    <div class="ach-bar"><i id="ach-progress-bar"></i></div>
-    <ul class="ach-grid" id="ach-grid"></ul>
-    <div class="ach-foot"><button type="button" class="link-btn mono" id="ach-reset">reset progress</button></div>
-  </dialog>
-
-  <!-- terminal -->
-  <dialog id="terminal" class="terminal" closedby="any" aria-labelledby="term-title">
-    <div class="term-bar">
-      <i></i><i></i><i></i>
-      <h1 id="term-title" class="mono">dino@portfolio: ~</h1>
-      <form method="dialog"><button class="term-close" aria-label="Close terminal" value="close">✕</button></form>
-    </div>
-    <div class="term-body" id="term-body">
-      <div class="term-out" id="term-out" aria-live="polite"></div>
-      <form class="term-line" id="term-form" autocomplete="off">
-        <label for="term-input" class="mono"><span class="p-user">dino</span>@<span class="p-host">portfolio</span>:<span class="p-path">~</span>$</label>
-        <input id="term-input" class="mono" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="send" autofocus>
-      </form>
-    </div>
-  </dialog>
-
-  <script type="importmap">{ "imports": { "three": "./assets/three.module.min.js" } }</script>
-  <script type="module" src="js/main.js"></script>
 </body>
 </html>
