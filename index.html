@@ -1,3 +1,186 @@
-<html>
-  
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dino Lorenzini — Developer</title>
+  <meta name="description" content="Dino Lorenzini, a US-based student developer building projects with Java, HTML, Figma and AI.">
+  <meta property="og:title" content="Dino Lorenzini — Developer">
+  <meta property="og:description" content="Developer building projects. Java · HTML · Figma · AI.">
+  <meta name="theme-color" content="#08080a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2308080a'/><text x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='800' font-size='30' fill='white'>DL</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a href="#top" class="logo" aria-label="Back to top">DL<span>.</span></a>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact" class="nav-cta">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow reveal"><span class="dot"></span> Student developer · US</p>
+        <h1 class="hero-title">
+          <span class="line"><span class="word">Dino</span></span>
+          <span class="line"><span class="word grad">Lorenzini</span></span>
+        </h1>
+        <p class="hero-sub reveal">Developer building projects with <b>Java</b>, <b>HTML</b>, <b>Figma</b> &amp; <b>AI</b>.</p>
+        <div class="hero-actions reveal">
+          <a href="#projects" class="btn btn-primary">See my work <span aria-hidden="true">→</span></a>
+          <a href="https://github.com/dinolorenzini" target="_blank" rel="noopener" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+      <p class="hint reveal">Drag the shape · move your cursor</p>
+      <a href="#about" class="scroll-cue" aria-label="Scroll to About"><span></span></a>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section">
+      <div class="section-head reveal">
+        <span class="num">01</span><h2>About</h2>
+      </div>
+      <div class="about-grid">
+        <p class="about-lead reveal">
+          I'm Dino, a student in the US who likes to <em>build things</em>. I write code, design
+          interfaces in Figma, and use AI to work faster. When I'm not shipping projects,
+          I'm probably in a game.
+        </p>
+        <div class="card about-card reveal">
+          <div class="kv"><span>Based in</span><b>United States</b></div>
+          <div class="kv"><span>Currently</span><b>In school</b></div>
+          <div class="kv"><span>Focus</span><b>Building projects</b></div>
+          <div class="kv"><span>Status</span><b class="live"><i></i>Learning &amp; shipping</b></div>
+        </div>
+      </div>
+
+      <div class="games reveal">
+        <p class="games-label">Off the clock, playing</p>
+        <div class="marquee" aria-label="Roblox, Counter-Strike 2, BeamNG.drive, osu!">
+          <div class="marquee-track">
+            <span>Roblox</span><i>✦</i><span>Counter‑Strike 2</span><i>✦</i><span>BeamNG.drive</span><i>✦</i><span>osu!</span><i>✦</i>
+            <span>Roblox</span><i>✦</i><span>Counter‑Strike 2</span><i>✦</i><span>BeamNG.drive</span><i>✦</i><span>osu!</span><i>✦</i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section">
+      <div class="section-head reveal">
+        <span class="num">02</span><h2>Projects</h2>
+      </div>
+      <div class="projects">
+        <a class="card project tilt reveal" href="https://github.com/dinolorenzini/JavaPractice" target="_blank" rel="noopener">
+          <div class="project-visual java" aria-hidden="true">
+            <pre><code><span class="k">public class</span> <span class="t">Main</span> {
+  <span class="k">public static void</span> <span class="f">main</span>(String[] args) {
+    System.out.<span class="f">println</span>(<span class="s">"keep building"</span>);
+  }
+}</code></pre>
+          </div>
+          <div class="project-body">
+            <div class="project-top">
+              <h3>JavaPractice</h3>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </div>
+            <p>Java exercises and experiments: working through the fundamentals one problem at a time.</p>
+            <div class="tags"><span>Java</span><span>OOP</span><span>Practice</span></div>
+          </div>
+        </a>
+
+        <a class="card project tilt reveal" href="https://github.com/dinolorenzini/dinolorenzini.github.io" target="_blank" rel="noopener">
+          <div class="project-visual web" aria-hidden="true">
+            <div class="mini-browser">
+              <div class="mini-bar"><i></i><i></i><i></i></div>
+              <div class="mini-orb"></div>
+            </div>
+          </div>
+          <div class="project-body">
+            <div class="project-top">
+              <h3>This website</h3>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </div>
+            <p>My personal site, with a real‑time 3D hero built on WebGL shaders. Designed and coded from scratch.</p>
+            <div class="tags"><span>HTML</span><span>CSS</span><span>Three.js</span></div>
+          </div>
+        </a>
+
+        <div class="card project soon reveal">
+          <div class="project-visual next" aria-hidden="true"><span>+</span></div>
+          <div class="project-body">
+            <div class="project-top"><h3>Next build</h3></div>
+            <p>Something new is in the works. Check back soon or follow along on GitHub.</p>
+            <div class="tags"><span>Coming soon</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="section">
+      <div class="section-head reveal">
+        <span class="num">03</span><h2>Skills</h2>
+      </div>
+      <div class="skills">
+        <div class="card skill tilt reveal">
+          <div class="skill-icon">{ }</div>
+          <h3>Java</h3>
+          <p>Object‑oriented programming, logic and problem solving.</p>
+        </div>
+        <div class="card skill tilt reveal">
+          <div class="skill-icon">&lt;/&gt;</div>
+          <h3>HTML</h3>
+          <p>Structuring the web: clean, semantic pages like this one.</p>
+        </div>
+        <div class="card skill tilt reveal">
+          <div class="skill-icon">◐</div>
+          <h3>Figma</h3>
+          <p>Designing interfaces and prototypes before writing code.</p>
+        </div>
+        <div class="card skill tilt reveal">
+          <div class="skill-icon">✦</div>
+          <h3>AI</h3>
+          <p>Using AI tools to learn, prototype and build faster.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section contact">
+      <div class="contact-inner reveal">
+        <span class="num">04</span>
+        <h2 class="contact-title">Let's build<br><span class="grad">something.</span></h2>
+        <p>The best way to reach me or see what I'm working on is GitHub.</p>
+        <a href="https://github.com/dinolorenzini" target="_blank" rel="noopener" class="btn btn-primary btn-lg magnetic">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          github.com/dinolorenzini
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year">2026</span> Dino Lorenzini</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <script type="importmap">{ "imports": { "three": "./assets/three.module.min.js" } }</script>
+  <script type="module" src="main.js"></script>
+</body>
 </html>
