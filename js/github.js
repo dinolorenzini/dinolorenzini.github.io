@@ -114,7 +114,6 @@ export function el(tag, props = {}, ...kids) {
 
 // Descriptions for repos that don't have one on GitHub yet.
 const KNOWN = {
-  JavaPractice: "Java exercises and small practice programs.",
   "dinolorenzini.github.io": "This website. HTML, CSS and a little three.js.",
 };
 
